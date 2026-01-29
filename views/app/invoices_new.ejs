@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nueva factura</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="card" style="max-width:820px;">
+        <div class="muted"><a href="/w/<%= workspace.id %>/invoices">Volver</a></div>
+        <h1 style="margin-top:6px;">Nueva factura/recibo</h1>
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form method="post" action="/w/<%= workspace.id %>/invoices/new" enctype="multipart/form-data">
+          <div class="field">
+            <label>Archivo (PDF o imagen)</label>
+            <input name="uploadedFile" type="file" accept=".pdf,image/*" required />
+          </div>
+          <div class="row">
+            <div class="field" style="flex:2; min-width:240px;">
+              <label>Proveedor</label>
+              <input name="vendor" value="<%= values.vendor || "" %>" required />
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Fecha</label>
+              <input name="invoiceDate" type="date" value="<%= values.invoiceDate || "" %>" required />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>País</label>
+              <select name="country">
+                <option value="AR" <%= values.country === "AR" ? "selected" : "" %>>AR</option>
+                <option value="US" <%= values.country === "US" ? "selected" : "" %>>US</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Moneda</label>
+              <select name="currency">
+                <option value="ARS" <%= values.currency === "ARS" ? "selected" : "" %>>ARS</option>
+                <option value="USD" <%= values.currency === "USD" ? "selected" : "" %>>USD</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Total</label>
+              <input name="total" type="number" step="0.01" value="<%= values.total || "" %>" required />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Tipo</label>
+              <select name="docType">
+                <option value="Receipt" <%= (values.docType || "Invoice") === "Receipt" ? "selected" : "" %>>Receipt</option>
+                <option value="Invoice" <%= (values.docType || "Invoice") === "Invoice" ? "selected" : "" %>>Invoice</option>
+                <option value="Credit Note" <%= (values.docType || "Invoice") === "Credit Note" ? "selected" : "" %>>Credit Note</option>
+                <option value="Other" <%= (values.docType || "Invoice") === "Other" ? "selected" : "" %>>Other</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Nro documento (opcional)</label>
+              <input name="docNumber" value="<%= values.docNumber || "" %>" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Categoría</label>
+              <select name="category">
+                <% (categories || []).forEach((c) => { %>
+                  <option value="<%= c %>" <%= (values.category || "Other") === c ? "selected" : "" %>><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Medio de pago</label>
+              <select name="paymentMethod">
+                <% (paymentMethods || []).forEach((m) => { %>
+                  <option value="<%= m %>" <%= (values.paymentMethod || "Other") === m ? "selected" : "" %>><%= m %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Notas (opcional)</label>
+            <textarea name="notes"><%= values.notes || "" %></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Guardar</button>
+            <a class="btn secondary" href="/w/<%= workspace.id %>/invoices">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

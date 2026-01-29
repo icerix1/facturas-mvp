@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tutorial</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="card" style="max-width:920px;">
+        <h1 style="margin-top:0;">Tutorial rápido (2 minutos)</h1>
+        <div class="muted">Objetivo: subir facturas/recibos, ordenarlos y exportarlos a CSV.</div>
+
+        <div style="height:14px;"></div>
+
+        <div class="row">
+          <div class="card" style="flex:1; min-width:260px;">
+            <div style="font-weight:700; margin-bottom:6px;">1) Elegí un workspace</div>
+            <div class="muted">Un workspace es tu “carpeta” personal o de equipo.</div>
+            <div style="height:10px;"></div>
+            <a class="btn secondary" href="/app">Ver workspaces</a>
+          </div>
+          <div class="card" style="flex:1; min-width:260px;">
+            <div style="font-weight:700; margin-bottom:6px;">2) Cargá una factura</div>
+            <div class="muted">Subí PDF/imagen y completá proveedor, fecha y total.</div>
+            <div style="height:10px;"></div>
+            <% if (firstWorkspace) { %>
+              <a class="btn secondary" href="/w/<%= firstWorkspace.id %>/invoices/new">Nueva factura</a>
+            <% } %>
+          </div>
+          <div class="card" style="flex:1; min-width:260px;">
+            <div style="font-weight:700; margin-bottom:6px;">3) Revisá y marcá Ready</div>
+            <div class="muted">Usá Draft/Ready/Exported para mantener orden.</div>
+            <div style="height:10px;"></div>
+            <% if (firstWorkspace) { %>
+              <a class="btn secondary" href="/w/<%= firstWorkspace.id %>/invoices">Ver lista</a>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="height:12px;"></div>
+        <div class="row">
+          <div class="card" style="flex:1; min-width:260px;">
+            <div style="font-weight:700; margin-bottom:6px;">4) Exportá a CSV</div>
+            <div class="muted">Elegí rango de fechas y descargá el CSV.</div>
+            <div style="height:10px;"></div>
+            <% if (firstWorkspace) { %>
+              <a class="btn secondary" href="/w/<%= firstWorkspace.id %>/export">Exportar</a>
+            <% } %>
+          </div>
+          <div class="card" style="flex:1; min-width:260px;">
+            <div style="font-weight:700; margin-bottom:6px;">Opcional: personalizá</div>
+            <div class="muted">En Settings podés cambiar categorías y medios de pago.</div>
+            <div style="height:10px;"></div>
+            <% if (firstWorkspace) { %>
+              <a class="btn secondary" href="/w/<%= firstWorkspace.id %>/settings">Settings</a>
+            <% } %>
+          </div>
+          <div class="card" style="flex:1; min-width:260px;">
+            <div style="font-weight:700; margin-bottom:6px;">Opcional: invitá</div>
+            <div class="muted">Si es un equipo, invitá miembros y compartí el workspace.</div>
+            <div style="height:10px;"></div>
+            <% if (firstWorkspace) { %>
+              <a class="btn secondary" href="/w/<%= firstWorkspace.id %>/members">Miembros</a>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="height:16px;"></div>
+        <form method="post" action="/tutorial/complete" class="actions" style="margin:0;">
+          <input type="hidden" name="next" value="<%= next || '/app' %>" />
+          <button class="btn" type="submit">Listo, empezar</button>
+          <a class="btn secondary" href="<%= next || '/app' %>">Saltar</a>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
+

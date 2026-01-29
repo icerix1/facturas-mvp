@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="card" style="max-width:520px; margin:0 auto;">
+        <h1 style="margin-top:0;">Crear cuenta</h1>
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form method="post" action="/register">
+          <div class="field">
+            <label>Email</label>
+            <input name="email" type="email" value="<%= values.email %>" required />
+          </div>
+          <div class="field">
+            <label>Contraseña (mínimo 6)</label>
+            <input name="password" type="password" required />
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Crear</button>
+            <a class="btn secondary" href="/login">Ya tengo cuenta</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
+

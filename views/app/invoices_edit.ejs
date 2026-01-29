@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Editar factura</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="card" style="max-width:900px;">
+        <div class="muted"><a href="/w/<%= workspace.id %>/invoices">Volver</a></div>
+        <h1 style="margin-top:6px;">Editar</h1>
+        <% if (flash && flash.message) { %>
+          <div class="<%= flash.type === 'success' ? 'card' : 'error' %>" style="<%= flash.type === 'success' ? 'border-color:#bbf7d0; background:#dcfce7; color:#14532d;' : '' %>">
+            <%= flash.message %>
+          </div>
+        <% } %>
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form method="post" action="/w/<%= workspace.id %>/invoices/<%= invoice.id %>/edit" enctype="multipart/form-data">
+          <div class="row">
+            <div class="field" style="flex:2; min-width:240px;">
+              <label>Proveedor</label>
+              <input name="vendor" value="<%= invoice.vendor %>" />
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Fecha</label>
+              <input name="invoiceDate" type="date" value="<%= invoice.invoiceDate %>" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>País</label>
+              <select name="country">
+                <option value="AR" <%= invoice.country === "AR" ? "selected" : "" %>>AR</option>
+                <option value="US" <%= invoice.country === "US" ? "selected" : "" %>>US</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Moneda</label>
+              <select name="currency">
+                <option value="ARS" <%= invoice.currency === "ARS" ? "selected" : "" %>>ARS</option>
+                <option value="USD" <%= invoice.currency === "USD" ? "selected" : "" %>>USD</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Total</label>
+              <input name="total" type="number" step="0.01" value="<%= invoice.total %>" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Subtotal (opcional)</label>
+              <input name="subtotal" type="number" step="0.01" value="<%= invoice.subtotal == null ? "" : invoice.subtotal %>" />
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Impuestos (opcional)</label>
+              <input name="tax" type="number" step="0.01" value="<%= invoice.tax == null ? "" : invoice.tax %>" />
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label>Nro documento (opcional)</label>
+              <input name="docNumber" value="<%= invoice.docNumber || "" %>" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Tipo</label>
+              <select name="docType">
+                <option value="Receipt" <%= invoice.docType === "Receipt" ? "selected" : "" %>>Receipt</option>
+                <option value="Invoice" <%= invoice.docType === "Invoice" ? "selected" : "" %>>Invoice</option>
+                <option value="Credit Note" <%= invoice.docType === "Credit Note" ? "selected" : "" %>>Credit Note</option>
+                <option value="Other" <%= invoice.docType === "Other" ? "selected" : "" %>>Other</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Categoría</label>
+              <select name="category">
+                <% (categories || []).forEach((c) => { %>
+                  <option value="<%= c %>" <%= (invoice.category || "Other") === c ? "selected" : "" %>><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Medio de pago</label>
+              <select name="paymentMethod">
+                <% (paymentMethods || []).forEach((m) => { %>
+                  <option value="<%= m %>" <%= (invoice.paymentMethod || "Other") === m ? "selected" : "" %>><%= m %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Notas</label>
+            <textarea name="notes"><%= invoice.notes || "" %></textarea>
+          </div>
+          <div class="row">
+            <div class="field" style="min-width:220px;">
+              <label>Estado</label>
+              <select name="status">
+                <option value="Draft" <%= invoice.status === "Draft" ? "selected" : "" %>>Draft</option>
+                <option value="Ready" <%= invoice.status === "Ready" ? "selected" : "" %>>Ready</option>
+                <option value="Exported" <%= invoice.status === "Exported" ? "selected" : "" %>>Exported</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:240px;">
+              <label>Reemplazar archivo (opcional)</label>
+              <input name="uploadedFile" type="file" accept=".pdf,image/*" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Guardar cambios</button>
+            <a class="btn secondary" href="/w/<%= workspace.id %>/invoices">Volver</a>
+          </div>
+        </form>
+        <div class="actions">
+          <form method="post" action="/w/<%= workspace.id %>/invoices/<%= invoice.id %>/ocr-extract" style="margin:0;">
+            <button class="btn secondary" type="submit">Autocompletar (OCR local)</button>
+          </form>
+          <% if (hasOpenAI) { %>
+            <form method="post" action="/w/<%= workspace.id %>/invoices/<%= invoice.id %>/ai-extract" style="margin:0;">
+              <button class="btn secondary" type="submit">Autocompletar (IA online)</button>
+            </form>
+          <% } %>
+          <form method="post" action="/w/<%= workspace.id %>/invoices/<%= invoice.id %>/delete" style="margin:0;">
+            <button class="btn danger" type="submit">Eliminar</button>
+          </form>
+        </div>
+        <div style="height:12px;"></div>
+        <div class="card" style="padding:12px;">
+          <div class="muted">Archivo actual: <strong><%= invoice.uploadedFileOriginalName %></strong></div>
+          <div class="actions" style="margin-top:8px;">
+            <a class="btn secondary" href="/w/<%= workspace.id %>/invoices/<%= invoice.id %>/file">Descargar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Miembros</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="card">
+        <div class="muted"><a href="/w/<%= workspace.id %>/invoices">Volver</a></div>
+        <h1 style="margin-top:6px;">Miembros · <%= workspace.name %></h1>
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Rol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% members.forEach((m) => { %>
+              <tr>
+                <td><%= m.email %></td>
+                <td><%= m.role %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+
+        <div style="height:16px;"></div>
+        <h2 style="margin:0 0 8px;">Invitaciones pendientes</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!invites.length) { %>
+              <tr><td colspan="3" class="muted">No hay invitaciones pendientes.</td></tr>
+            <% } %>
+            <% invites.forEach((i) => { %>
+              <tr>
+                <td><%= i.email %></td>
+                <td><%= i.role %></td>
+                <td><code>/invite/<%= i.token %></code></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+
+        <% if (currentMember && currentMember.role === "Owner") { %>
+          <div style="height:16px;"></div>
+          <h2 style="margin:0 0 8px;">Invitar</h2>
+          <form method="post" action="/w/<%= workspace.id %>/members/invite" class="row" style="align-items:flex-end;">
+            <div class="field" style="min-width:260px;">
+              <label>Email</label>
+              <input name="email" type="email" value="<%= values.email %>" required />
+            </div>
+            <div class="field" style="min-width:180px;">
+              <label>Rol</label>
+              <select name="role">
+                <option value="Member" <%= values.role === "Member" ? "selected" : "" %>>Member</option>
+                <option value="Owner" <%= values.role === "Owner" ? "selected" : "" %>>Owner</option>
+              </select>
+            </div>
+            <button class="btn" type="submit">Crear invitación</button>
+          </form>
+          <div class="muted" style="margin-top:8px;">Copiá el link y mandalo por WhatsApp/Email.</div>
+        <% } %>
+      </div>
+    </div>
+  </body>
+</html>
+

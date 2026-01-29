@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Facturas</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <div>
+          <div class="muted"><a href="/app">Workspaces</a> / <strong><%= workspace.name %></strong></div>
+          <h1 style="margin:6px 0 0;">Facturas</h1>
+        </div>
+        <div class="actions">
+          <a class="btn secondary" href="/w/<%= workspace.id %>/settings">Settings</a>
+          <a class="btn secondary" href="/w/<%= workspace.id %>/members">Miembros</a>
+          <a class="btn secondary" href="/w/<%= workspace.id %>/export">Exportar CSV</a>
+          <a class="btn" href="/w/<%= workspace.id %>/invoices/new">Nueva</a>
+        </div>
+      </div>
+
+      <div style="height:12px;"></div>
+      <div class="card">
+        <form method="get" action="/w/<%= workspace.id %>/invoices" class="row" style="align-items:flex-end;">
+          <div class="field" style="min-width:220px;">
+            <label>Buscar</label>
+            <input name="q" placeholder="Proveedor / Nro / nota" value="<%= filters.q %>" />
+          </div>
+          <div class="field" style="min-width:180px;">
+            <label>Mes (YYYY-MM)</label>
+            <input name="month" placeholder="2026-01" value="<%= filters.month %>" />
+          </div>
+          <div class="field" style="min-width:160px;">
+            <label>Estado</label>
+            <select name="status">
+              <option value="" <%= filters.status === "" ? "selected" : "" %>>Todos</option>
+              <option value="Draft" <%= filters.status === "Draft" ? "selected" : "" %>>Draft</option>
+              <option value="Ready" <%= filters.status === "Ready" ? "selected" : "" %>>Ready</option>
+              <option value="Exported" <%= filters.status === "Exported" ? "selected" : "" %>>Exported</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:160px;">
+            <label>País</label>
+            <select name="country">
+              <option value="" <%= filters.country === "" ? "selected" : "" %>>Todos</option>
+              <option value="AR" <%= filters.country === "AR" ? "selected" : "" %>>AR</option>
+              <option value="US" <%= filters.country === "US" ? "selected" : "" %>>US</option>
+            </select>
+          </div>
+          <button class="btn secondary" type="submit">Filtrar</button>
+          <a class="btn secondary" href="/w/<%= workspace.id %>/invoices">Limpiar</a>
+        </form>
+      </div>
+
+      <div style="height:12px;"></div>
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:6px;">Resumen</div>
+        <div class="row">
+          <% Object.keys(summaryByCurrency || {}).forEach((cur) => { %>
+            <div class="card" style="min-width:220px;">
+              <div style="font-weight:700;"><%= cur %></div>
+              <div class="muted"><%= summaryByCurrency[cur].count %> items</div>
+              <div style="margin-top:6px; font-weight:700;"><%= summaryByCurrency[cur].total.toFixed(2) %></div>
+            </div>
+          <% }) %>
+          <% if (!Object.keys(summaryByCurrency || {}).length) { %>
+            <div class="muted">Sin resultados.</div>
+          <% } %>
+        </div>
+      </div>
+
+      <div style="height:12px;"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Proveedor</th>
+            <th>Total</th>
+            <th>País/Moneda</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!invoices.length) { %>
+            <tr>
+              <td colspan="6" class="muted">Todavía no hay facturas.</td>
+            </tr>
+          <% } %>
+          <% invoices.forEach((inv) => { %>
+            <tr>
+              <td><%= inv.invoiceDate %></td>
+              <td><%= inv.vendor %></td>
+              <td><%= inv.total %></td>
+              <td><%= inv.country %> / <%= inv.currency %></td>
+              <td><%= inv.status %></td>
+              <td>
+                <div class="actions">
+                  <a class="btn secondary" href="/w/<%= workspace.id %>/invoices/<%= inv.id %>/edit">Editar</a>
+                  <a class="btn secondary" href="/w/<%= workspace.id %>/invoices/<%= inv.id %>/file">Archivo</a>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <%- include("../partials/footer") %>
+    </div>
+  </body>
+</html>

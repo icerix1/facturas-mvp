@@ -1,0 +1,14 @@
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/app">Facturas</a>
+    <% if (currentUser) { %>
+      <div class="row" style="align-items:center; justify-content:flex-end;">
+        <a class="btn secondary" href="/tutorial">Tutorial</a>
+        <div class="muted" style="color:#e5e7eb;"><%= currentUser.email %></div>
+        <form method="post" action="/logout" style="margin:0;">
+          <button class="btn secondary" type="submit">Salir</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</div>

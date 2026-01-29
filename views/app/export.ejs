@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exportar CSV</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("../partials/header") %>
+    <div class="container">
+      <div class="card" style="max-width:820px;">
+        <div class="muted"><a href="/w/<%= workspace.id %>/invoices">Volver</a></div>
+        <h1 style="margin-top:6px;">Exportar CSV</h1>
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form method="post" action="/w/<%= workspace.id %>/export">
+          <div class="row">
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Desde</label>
+              <input name="from" type="date" value="<%= values.from %>" required />
+            </div>
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Hasta</label>
+              <input name="to" type="date" value="<%= values.to %>" required />
+            </div>
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>Estado a incluir</label>
+              <select name="includeStatus">
+                <option value="Ready" <%= values.includeStatus === "Ready" ? "selected" : "" %>>Ready</option>
+                <option value="Draft" <%= values.includeStatus === "Draft" ? "selected" : "" %>>Draft</option>
+                <option value="Exported" <%= values.includeStatus === "Exported" ? "selected" : "" %>>Exported</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Marcar como Exported después de exportar</label>
+            <select name="markExported">
+              <option value="yes" <%= values.markExported === "yes" ? "selected" : "" %>>Sí</option>
+              <option value="no" <%= values.markExported === "no" ? "selected" : "" %>>No</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Descargar CSV</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
+
